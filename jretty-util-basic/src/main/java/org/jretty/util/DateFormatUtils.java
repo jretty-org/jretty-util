@@ -548,7 +548,11 @@ public class DateFormatUtils {
     protected static String uniqueDatePattern(long date, boolean split) {
         DateInfo dinfo = uniformat(date);
         StringBuilder sbu = new StringBuilder(16);
-        sbu.append(dinfo.year % 100);
+        int year2 = dinfo.year % 100;
+        if (year2 < 10) {
+            sbu.append('0');
+        }
+        sbu.append(year2);
         sbu.append(getMonth(dinfo.month));
         if (dinfo.day < 10) {
             sbu.append('0');

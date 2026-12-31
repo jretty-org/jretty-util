@@ -35,7 +35,7 @@ public class MapCounter<T> {
             map.put(key, new MutableInteger(1));
             return 1;
         } else {
-            return tmp.getAndIncrement();
+            return tmp.getAndIncrement() + 1;
         }
     }
     
@@ -45,7 +45,7 @@ public class MapCounter<T> {
             map.put(key, new MutableInteger(delta));
             return delta;
         } else {
-            return tmp.getAndAdd(delta);
+            return tmp.getAndAdd(delta) + delta;
         }
     }
     

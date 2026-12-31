@@ -206,21 +206,24 @@ public class ByteArrayOutputStream extends OutputStream {
     }
     
     public synchronized int write(final InputStream in, int len) throws IOException {
+        if (len <= 0) {
+            return 0;
+        }
         int readCount = 0;
         int inBufferPos = count - filledBufferSum;
-        int n = in.read(currentBuffer, inBufferPos, currentBuffer.length - inBufferPos);
-        while (n != IOUtils.EOF) {
+        while (readCount < len) {
+            final int maxLength = Math.min(len - readCount, currentBuffer.length - inBufferPos);
+            final int n = in.read(currentBuffer, inBufferPos, maxLength);
+            if (n == IOUtils.EOF) {
+                break;
+            }
             readCount += n;
             inBufferPos += n;
             count += n;
-            if (readCount >= len) {
-                break;
-            }
             if (inBufferPos == currentBuffer.length) {
                 needNewBuffer(currentBuffer.length);
                 inBufferPos = 0;
             }
-            n = in.read(currentBuffer, inBufferPos, currentBuffer.length - inBufferPos);
         }
         return readCount;
     }

@@ -18,10 +18,8 @@ class ClassUtil {
         }
     }
     
-    private static LinkedHashSet<ClassLoader> classLoaders = new LinkedHashSet<>();
-    
     public static LinkedHashSet<ClassLoader> initClassLoaders(ClassLoader cls) {
-        classLoaders.clear();
+        LinkedHashSet<ClassLoader> classLoaders = new LinkedHashSet<>();
         classLoaders.add(systemClassLoader);
         classLoaders.add(ClassUtils.class.getClassLoader());
         classLoaders.add(Thread.currentThread().getContextClassLoader());
@@ -30,7 +28,7 @@ class ClassUtil {
     }
     
     public static LinkedHashSet<ClassLoader> initClassLoaders(ClassLoader cls, ClassLoader cls2) {
-        initClassLoaders(cls);
+        LinkedHashSet<ClassLoader> classLoaders = initClassLoaders(cls);
         classLoaders.add(cls2);
         return classLoaders;
     }
@@ -49,12 +47,7 @@ class ClassUtil {
 
     public static Class<?> toClassConfident(String name, ClassLoader classLoader) {
         try {
-            if(classLoaders.isEmpty()) {
-                initClassLoaders(classLoader);
-            } else {
-                classLoaders.add(classLoader);
-            }
-            return loadClass(name, classLoaders);
+            return loadClass(name, initClassLoaders(classLoader));
         } catch (ClassNotFoundException e) {
             throw new NestedRuntimeException(e, "找不到指定的class！请仅在明确确定会有 class 的时候，调用该方法");
         }

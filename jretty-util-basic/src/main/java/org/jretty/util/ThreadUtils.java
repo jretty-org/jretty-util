@@ -37,6 +37,7 @@ public class ThreadUtils {
             if (LOG.isDebugEnabled()) {
                 LOG.info("Thread " + Thread.currentThread().getName() + " sleep be interrupted.");
             }
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -48,7 +49,8 @@ public class ThreadUtils {
         try {
             thread.setPriority(Thread.MIN_PRIORITY);
             thread.stop();
-            thread.destroy();
+            // Thread.destroy() was never implemented (always threw UnsupportedOperationException)
+            // and the API was removed in JDK 20+, so it is not invoked here anymore.
         } catch (Throwable e) {
             if (LOG.isDebugEnabled()) {
                 LOG.info("stop thread [" + thread.getName() + "]...");

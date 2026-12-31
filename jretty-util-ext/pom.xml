@@ -17,7 +17,7 @@
   <!-- CONST -->
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <java-version>1.6</java-version>
+    <java-version>1.8</java-version>
     <slf4j.version>1.7.21</slf4j.version>
     <aspectjweaver.version>1.6.9</aspectjweaver.version>
     <spring.version>5.2.22.RELEASE</spring.version>

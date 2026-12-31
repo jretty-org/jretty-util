@@ -87,11 +87,13 @@ public class IpUtils {
         }
         if (mac == null) {
             ia = findRealIP();
-            try {
-                NetworkInterface ni = NetworkInterface.getByInetAddress(ia);
-                mac = ni == null ? null : ni.getHardwareAddress();
-            } catch (SocketException e) {
-                LOG.warn(e, "parse Address error: " + ia);
+            if (ia != null) {
+                try {
+                    NetworkInterface ni = NetworkInterface.getByInetAddress(ia);
+                    mac = ni == null ? null : ni.getHardwareAddress();
+                } catch (SocketException e) {
+                    LOG.warn(e, "parse Address error: " + ia);
+                }
             }
         }
         return mac;
@@ -123,7 +125,10 @@ public class IpUtils {
 
         if (ip == null) {
             // 根据 findRealIP（）查找最有可能的ip
-            ip = findRealIP().getHostAddress();
+            InetAddress realIP = findRealIP();
+            if (realIP != null) {
+                ip = realIP.getHostAddress();
+            }
         }
 
         return ip;

@@ -41,7 +41,8 @@ public class ClassUtilsTest {
         Class[] ifs = new Class[] { java.util.List.class, java.util.Collection.class, java.lang.Iterable.class,
                 java.util.Deque.class, java.util.Queue.class, java.lang.Cloneable.class, java.io.Serializable.class };
 
-        assertEquals(Arrays.asList(ifs), new ArrayList<Class>(ClassUtils.getAllInterfaces(LinkedList.class)));
+        assertExpectedInOrder(Arrays.asList(ifs),
+                new ArrayList<Class>(ClassUtils.getAllInterfaces(LinkedList.class)));
     }
 
     @Test
@@ -60,7 +61,23 @@ public class ClassUtilsTest {
                 java.lang.Iterable.class, java.util.AbstractCollection.class};
         
         assertEquals(ifs, ClassUtils.findAllAssignableClass(AbstractList.class));
-        assertEquals(Arrays.asList(ifs2), new ArrayList<Class>(ClassUtils.findAllAssignableClass(AbstractList.class)));
+        assertExpectedInOrder(Arrays.asList(ifs2),
+                new ArrayList<Class>(ClassUtils.findAllAssignableClass(AbstractList.class)));
+    }
+
+    /**
+     * 期望元素必须全部出现且相对顺序一致；允许JDK版本差异引入的额外接口
+     * （如Java 21为List/Collection新增的SequencedCollection）
+     */
+    private static void assertExpectedInOrder(List<?> expected, List<?> actual) {
+        int index = -1;
+        for (Object e : expected) {
+            int next = actual.indexOf(e);
+            if (next <= index) {
+                Assert.fail("element missing or out of order: " + e + ", actual=" + actual);
+            }
+            index = next;
+        }
     }
     
     @Test

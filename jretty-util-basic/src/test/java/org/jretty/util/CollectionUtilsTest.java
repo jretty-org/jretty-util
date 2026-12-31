@@ -14,7 +14,37 @@ import org.junit.Assert;
 import org.junit.Test;
 
 public class CollectionUtilsTest {
-    
+
+    @Test
+    public void testGetMapObj() {
+        Assert.assertTrue(CollectionUtils.getMapObj(java.util.Map.class) instanceof java.util.HashMap);
+        Assert.assertTrue(CollectionUtils.getMapObj(java.util.concurrent.ConcurrentMap.class) instanceof java.util.concurrent.ConcurrentHashMap);
+        Assert.assertTrue(CollectionUtils.getMapObj(java.util.SortedMap.class) instanceof java.util.TreeMap);
+        Assert.assertTrue(CollectionUtils.getMapObj(java.util.NavigableMap.class) instanceof java.util.TreeMap);
+        Assert.assertTrue(CollectionUtils.getMapObj(java.util.concurrent.ConcurrentNavigableMap.class) instanceof java.util.concurrent.ConcurrentSkipListMap);
+        Assert.assertNull(CollectionUtils.getMapObj(java.util.List.class));
+        // 自定义Map子接口应返回HashMap
+        Assert.assertTrue(CollectionUtils.getMapObj(CustomMapInterface.class) instanceof java.util.HashMap);
+    }
+
+    @Test
+    public void testCheckDuplicationWithNull() {
+        List<String> list = new ArrayList<String>();
+        list.add("a");
+        list.add(null);
+        list.add("b");
+        // null元素不应被误判为与其他元素重复
+        Assert.assertEquals(-1, CollectionUtils.checkDuplication(list));
+
+        List<String> list2 = new ArrayList<String>();
+        list2.add(null);
+        list2.add(null);
+        Assert.assertNotEquals(-1, CollectionUtils.checkDuplication(list2));
+    }
+
+    interface CustomMapInterface extends java.util.Map<String, String> {
+    }
+
     @Test
     public void testIsNullOrEmpty() {
         Collection<String> coll = null;

@@ -113,7 +113,12 @@ public class FileUtils {
      */
     public static boolean deleteAll(final File file) {
         if (file.isDirectory()) {
-            for (File subFile : file.listFiles()) {
+            File[] subFiles = file.listFiles();
+            if (subFiles == null) {
+                // 目录不可读或IO异常时listFiles返回null，此时目录内容无法删除，删除必然失败
+                return false;
+            }
+            for (File subFile : subFiles) {
                 if (!deleteAll(subFile)) {
                     return false;
                 }
@@ -125,7 +130,11 @@ public class FileUtils {
     public static boolean deleteAll(final String fullPath) {
         final File file = new File(fullPath);
         if (file.isDirectory()) {
-            for (File subFile : file.listFiles()) {
+            File[] subFiles = file.listFiles();
+            if (subFiles == null) {
+                return false;
+            }
+            for (File subFile : subFiles) {
                 if (!deleteAll(subFile)) {
                     return false;
                 }
@@ -250,7 +259,9 @@ public class FileUtils {
                 }
             } else if (sourceFile.isDirectory()) {
                 // 如果是子文件夹
-                copyFolder(oldPath + SEPARATOR + fileName, newPath + SEPARATOR + fileName, discardFileDate);
+                if (!copyFolder(oldPath + SEPARATOR + fileName, newPath + SEPARATOR + fileName, discardFileDate)) {
+                    ret = false;
+                }
             }
         }
         return ret;

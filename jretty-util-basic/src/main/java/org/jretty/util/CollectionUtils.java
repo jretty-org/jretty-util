@@ -196,16 +196,16 @@ public class CollectionUtils {
     @SuppressWarnings("rawtypes")
     public static Map getMapObj(Class<?> clazz) {
         if (clazz.isInterface()) {
-            if (clazz.isAssignableFrom(Map.class)) {
-                return new HashMap();
-            } else if (clazz.isAssignableFrom(ConcurrentMap.class)) {
-                return new ConcurrentHashMap();
-            } else if (clazz.isAssignableFrom(SortedMap.class)) {
-                return new TreeMap();
-            } else if (clazz.isAssignableFrom(NavigableMap.class)) {
-                return new TreeMap();
-            } else if (clazz.isAssignableFrom(ConcurrentNavigableMap.class)) {
+            if (ConcurrentNavigableMap.class.isAssignableFrom(clazz)) {
                 return new ConcurrentSkipListMap();
+            } else if (NavigableMap.class.isAssignableFrom(clazz)) {
+                return new TreeMap();
+            } else if (SortedMap.class.isAssignableFrom(clazz)) {
+                return new TreeMap();
+            } else if (ConcurrentMap.class.isAssignableFrom(clazz)) {
+                return new ConcurrentHashMap();
+            } else if (Map.class.isAssignableFrom(clazz)) {
+                return new HashMap();
             } else {
                 return null;
             }
@@ -377,10 +377,7 @@ public class CollectionUtils {
         if (obj1 != null) {
             return obj1.equals(obj2);
         }
-        if (obj2 == null) {
-            return true;
-        }
-        return true;
+        return obj2 == null;
     }
     
     private static Comparator<String> newComparator(final boolean asc) {

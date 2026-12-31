@@ -128,6 +128,12 @@ public class ObjectUtils {
                     case "class java.lang.Integer":
                         mSet.invoke(standardBean, new Integer(0));
                         break;
+                    case "class java.lang.Long":
+                        mSet.invoke(standardBean, 0L);
+                        break;
+                    case "class java.lang.Character":
+                        mSet.invoke(standardBean, (char) 0);
+                        break;
                     case "class java.lang.Byte":
                         mSet.invoke(standardBean, (byte) 0);
                         break;
@@ -169,10 +175,7 @@ public class ObjectUtils {
         if (obj1 != null) {
             return obj1.equals(obj2);
         }
-        if (obj2 == null) {
-            return true;
-        }
-        return true;
+        return obj2 == null;
     }
     
     /**

@@ -182,7 +182,8 @@ public class JrettyCache {
         CacheEntry(T t, long expire) {
             this.data = t;
             this.expire = expire <= 0 ? 0 : expire;
-            this.saveTime = System.currentTimeMillis() + this.expire;
+            // expire<=0 标识永久存活
+            this.saveTime = this.expire == 0 ? Long.MAX_VALUE : System.currentTimeMillis() + this.expire;
         }
 
         public T getData() {

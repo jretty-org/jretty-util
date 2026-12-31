@@ -30,6 +30,7 @@ public class BeansSet {
 
     private LinkedHashMap<String, ObjectBean<?>> objects = new LinkedHashMap<String, ObjectBean<?>>();
     private boolean arrayMode = false;
+    private int seq = 0;
 
     public BeansSet() {
     }
@@ -72,12 +73,14 @@ public class BeansSet {
     }
     
     /**
-     * 替换或者新增一个bean，key为添加序号（从0自增）
+     * 替换或者新增一个bean，key为添加序号（从0自增，不会因remove而回退；若与已有id冲突则跳过）
      */
     public <T> T add(T newObj) {
         this.arrayMode = true;
-        int i = objects.size();
-        String id = String.valueOf(i);
+        String id;
+        do {
+            id = String.valueOf(seq++);
+        } while (objects.containsKey(id));
         ObjectBean<T> obj = new ObjectBean<T>(id, newObj);
         objects.put(id, obj);
         return newObj;

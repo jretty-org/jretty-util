@@ -114,7 +114,7 @@ public class AlgorithmUtils {
         // 这里需要使用 long 型来转换，因为 Inteper .parseInt() 只能处理 31 位 , 首位为符号位 , 如果不用
         // long ，则会越界
         // 与0x3FFFFFFF位与运算的目的是获得
-        long lHexLong = 0x0FFFFFFF & Long.parseLong(tempStr, 16);
+        long lHexLong = 0x3FFFFFFF & Long.parseLong(tempStr, 16);
         StringBuilder sbu = new StringBuilder(7);
         for (int j = 0; j < 6; j++) {
             // 把得到的值与 0x0000003D (61)进行位与运算，取得字符数组 chars 索引

@@ -22,6 +22,8 @@ public class InetAddressHelper extends Thread {
 
     private String hostName;
 
+    private String canonicalHostName;
+
     private InetAddress inetAddress;
 
     /* What will be run. */
@@ -56,6 +58,9 @@ public class InetAddressHelper extends Thread {
         @Override
         public void run() {
             InetAddressHelper.this.inetAddress = InetAddressHelper.getByName(InetAddressHelper.this.hostName);
+            if (InetAddressHelper.this.inetAddress != null) {
+                InetAddressHelper.this.canonicalHostName = InetAddressHelper.this.inetAddress.getCanonicalHostName();
+            }
         }
     }
 
@@ -63,6 +68,7 @@ public class InetAddressHelper extends Thread {
         @Override
         public void run() {
             InetAddressHelper.this.hostName = InetAddressHelper.this.inetAddress.getHostName();
+            InetAddressHelper.this.canonicalHostName = InetAddressHelper.this.inetAddress.getCanonicalHostName();
         }
     }
 
@@ -87,7 +93,7 @@ public class InetAddressHelper extends Thread {
     }
 
     public String getCanonicalHostName() {
-        return hostName;
+        return canonicalHostName;
     }
 
     public void setHostName(String hostName) {

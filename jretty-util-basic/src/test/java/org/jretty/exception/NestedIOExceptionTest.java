@@ -36,7 +36,7 @@ public class NestedIOExceptionTest {
             throw new NestedIOException(new NestedCheckedException(new IOException(CONTROLLER_ALERT)));
         }
         catch (Exception ne) {
-            Assert.assertEquals(IOException.class, ne.getCause().getClass());
+            Assert.assertEquals(IOException.class, ((NestedIOException) ne).getOrigException().getClass());
         }
     }
     

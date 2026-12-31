@@ -179,6 +179,9 @@ public class StringUtils {
      *  -1 if no match or <code>null</code> string input
      */
     public static int lastIndexIgnoreCase(String subject, String search) {
+        if (subject == null || search == null) {
+            return -1;
+        }
         return lastIndexIgnoreCase(subject, search, subject.length());
     }
 
@@ -752,7 +755,7 @@ public class StringUtils {
      * @param match the substring to match at the given index
      */
     public static int matchFromIndex(CharSequence str, int index, String match) {
-        while (index < str.length()) {
+        while (index + match.length() <= str.length()) {
             boolean flag = true;
             for (int i = 0; i < match.length(); i++) {
                 if (str.charAt(index + i) != match.charAt(i)) {

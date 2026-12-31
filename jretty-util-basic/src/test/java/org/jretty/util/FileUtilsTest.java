@@ -16,6 +16,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
+import org.junit.Assert;
+import org.junit.Test;
+
 import org.jretty.tesper.LoopExecute;
 import org.jretty.tesper.TestTools;
 
@@ -101,5 +104,39 @@ public class FileUtilsTest {
         System.out.println("---------------");
         System.out.println(FileUtils.getTextContent(new FileInputStream(path), null));
         System.out.println("---------------");
+    }
+
+    @Test
+    public void testDeleteAllListFilesNull() throws IOException {
+        // 模拟listFiles()返回null（目录不可读）时不抛NPE，返回false
+        java.io.File tmpDir = new java.io.File(System.getProperty("java.io.tmpdir"), "jretty-del-test-" + System.nanoTime());
+        tmpDir.mkdirs();
+        new java.io.File(tmpDir, "a.txt").createNewFile();
+        java.io.File stub = new java.io.File(tmpDir.getAbsolutePath()) {
+            @Override
+            public File[] listFiles() {
+                return null;
+            }
+        };
+        try {
+            Assert.assertFalse(FileUtils.deleteAll(stub));
+        } finally {
+            tmpDir.listFiles();
+            for (File f : tmpDir.listFiles()) {
+                f.delete();
+            }
+            tmpDir.delete();
+        }
+    }
+
+    @Test
+    public void testDeleteAllNormal() throws IOException {
+        java.io.File tmpDir = new java.io.File(System.getProperty("java.io.tmpdir"), "jretty-del-test-" + System.nanoTime());
+        java.io.File sub = new java.io.File(tmpDir, "sub");
+        sub.mkdirs();
+        new java.io.File(sub, "a.txt").createNewFile();
+        new java.io.File(tmpDir, "b.txt").createNewFile();
+        Assert.assertTrue(FileUtils.deleteAll(tmpDir));
+        Assert.assertFalse(tmpDir.exists());
     }
 }

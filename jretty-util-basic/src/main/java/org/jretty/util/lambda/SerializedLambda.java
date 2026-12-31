@@ -27,7 +27,8 @@ import org.jretty.util.NestedRuntimeException;
  * @since 2023年7月23日
  */
 public class SerializedLambda implements Serializable {
-    private static final long serialVersionUID = 5570181L;
+    // 与 java.lang.invoke.SerializedLambda 的 serialVersionUID 保持一致，否则反序列化时抛 InvalidClassException
+    private static final long serialVersionUID = 8025925345765570181L;
 
     private Class<?> capturingClass;
     private String implMethodName;

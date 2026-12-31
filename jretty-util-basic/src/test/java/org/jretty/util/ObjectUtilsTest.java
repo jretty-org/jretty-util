@@ -13,6 +13,24 @@ import org.junit.Test;
 public class ObjectUtilsTest {
 
     @Test
+    public void testInitValueLong() {
+        Bar1 obj = new Bar1();
+        ObjectUtils.initValue(obj);
+        // Long属性应被初始化为0，而不是保持null
+        Assert.assertEquals(Long.valueOf(0L), obj.getCc());
+    }
+
+    @Test
+    public void testSafeEqual() {
+        Assert.assertTrue(ObjectUtils.safeEqual(null, null));
+        Assert.assertTrue(ObjectUtils.safeEqual("a", "a"));
+        Assert.assertFalse(ObjectUtils.safeEqual("a", "b"));
+        // null与非null比较必须返回false
+        Assert.assertFalse(ObjectUtils.safeEqual(null, "a"));
+        Assert.assertFalse(ObjectUtils.safeEqual("a", null));
+    }
+
+    @Test
     public void testInitValue() {
         Bar1 obj = new Bar1();
         ObjectUtils.initValue(obj);

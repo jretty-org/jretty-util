@@ -54,17 +54,27 @@ public class PlaceHolderUtilsTest {
         assertEquals("target/logs", ret);
         
         ret = SystemPlaceHolderUtils.resovlePlaceHolder("${TMP:-target}/logs");
+        if (SystemPlaceHolderUtils.resolveSystemVal("TMP") == null) {
+            assertEquals("target/logs", ret);
+        }
 
-        ret = SystemPlaceHolderUtils.resovlePlaceHolder("${TMP}/logs");
+        // TMP可能来自环境变量，也可能来自系统属性（后者优先），此处设置属性保证不同环境下的确定性
+        System.setProperty("TMP", "/tmp-test");
+        try {
+            ret = SystemPlaceHolderUtils.resovlePlaceHolder("${TMP}/logs");
+            assertEquals("/tmp-test/logs", ret);
+
+            ret  = SystemPlaceHolderUtils.resovlePlaceHolder("${TMP}}/logs");
+            // System.out.println(ret);
+        } finally {
+            System.clearProperty("TMP");
+        }
 
         ret = SystemPlaceHolderUtils.resovlePlaceHolder("${TMP/logs");
         assertEquals("${TMP/logs", ret);
 
         ret = SystemPlaceHolderUtils.resovlePlaceHolder("${TMP:-target/logs");
         assertEquals("${TMP:-target/logs", ret);
-        
-        ret  = SystemPlaceHolderUtils.resovlePlaceHolder("${TMP}}/logs");
-        // System.out.println(ret);
     }
     
     /** Value separator for system property placeholders: ":". */

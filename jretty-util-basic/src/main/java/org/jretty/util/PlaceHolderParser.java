@@ -57,7 +57,7 @@ public class PlaceHolderParser {
     public String resovlePlaceHolder(String str, PlaceholderResolver placeholderResolver, boolean ignoreUnresolvablePlaceholders) {
         int startIndex = str.indexOf(this.placeholderPrefix);
         int prefixLen = this.placeholderPrefix.length();
-        int suffixLen = 1;
+        int suffixLen = this.placeholderSuffix.length();
         if (startIndex == -1 || startIndex > str.length() - prefixLen - suffixLen) {
             return str;
         }
@@ -76,11 +76,11 @@ public class PlaceHolderParser {
                     if (presult.isWrapWithHolder()) {
                         propVal = this.placeholderPrefix + propVal + this.placeholderSuffix;
                     }
-                    result.replace(startIndex, endIndex + 1, propVal);
+                    result.replace(startIndex, endIndex + suffixLen, propVal);
                     startIndex = result.indexOf(this.placeholderPrefix, startIndex + propVal.length());
                 } else if (ignoreUnresolvablePlaceholders) {
                     // ignoreUnresolvablePlaceholders
-                    startIndex = result.indexOf(this.placeholderPrefix, endIndex + 1);
+                    startIndex = result.indexOf(this.placeholderPrefix, endIndex + suffixLen);
                 } else {
                     throw new IllegalArgumentException("Could not resolve placeholder '" +
                             placeholder + "'" + " in value \"" + str + "\"");

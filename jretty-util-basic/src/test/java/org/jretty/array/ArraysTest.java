@@ -221,4 +221,60 @@ public class ArraysTest {
         }
     }
 
+
+    @Test
+    public void testFromNull() {
+        // from(null) 后调用转换方法不应NPE
+        Assert.assertTrue(Arrays.from((int[]) null).isEmpty());
+        Assert.assertArrayEquals(new Object[0], Arrays.from((int[]) null).toObjectArray());
+        Assert.assertArrayEquals(new Object[0], Arrays.from((Object[]) null).toObjectArray());
+        Assert.assertArrayEquals(new int[0], Arrays.from((Integer[]) null).tointArray());
+        Assert.assertTrue(Arrays.from((long[]) null).isEmpty());
+    }
+
+    @Test
+    public void testRemoveValidation() {
+        // 未设置param就remove应抛出明确异常
+        try {
+            Arrays.from(new int[] {1, 2, 3}).remove();
+            Assert.fail("should throw IllegalStateException");
+        } catch (IllegalStateException expected) {
+        }
+        // 越界索引
+        try {
+            Arrays.from(new int[] {1, 2, 3}).param(3).remove();
+            Assert.fail("should throw IndexOutOfBoundsException");
+        } catch (IndexOutOfBoundsException expected) {
+        }
+        try {
+            Arrays.from(new int[] {1, 2, 3}).param(-1).remove();
+            Assert.fail("should throw IndexOutOfBoundsException");
+        } catch (IndexOutOfBoundsException expected) {
+        }
+        // 空数组remove
+        try {
+            Arrays.from(new int[0]).param(0).remove();
+            Assert.fail("should throw IndexOutOfBoundsException");
+        } catch (IndexOutOfBoundsException expected) {
+        }
+        // 正常remove仍工作
+        Assert.assertArrayEquals(new int[] {1, 3}, Arrays.from(new int[] {1, 2, 3}).param(1).remove().tointArray());
+    }
+
+    @Test
+    public void testShuffleNoCrash() {
+        // 随机数不越界，且元素集合保持不变
+        int[] arr = new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        Arrays.from(arr).shuffle();
+        Assert.assertEquals(10, arr.length);
+        int sum = 0;
+        for (int v : arr) {
+            sum += v;
+        }
+        Assert.assertEquals(55, sum);
+        // 大量洗牌不应抛出数组越界
+        for (int i = 0; i < 10000; i++) {
+            Arrays.from(new int[] {1, 2}).shuffle();
+        }
+    }
 }

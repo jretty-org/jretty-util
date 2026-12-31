@@ -484,7 +484,7 @@ public class StringSplitUtils {
      * @deprecated use {@link #splitByWholeIgnoreEmpty(String, String)}
      */
     public static String[] splitByWholeSeparatorIgnoreEmpty(String str, String separator) {
-        return splitByWholeSeparatorWorker(str, separator, true, false, false);
+        return splitByWholeSeparatorWorker(str, separator, false, false, false);
     }
 
     /**

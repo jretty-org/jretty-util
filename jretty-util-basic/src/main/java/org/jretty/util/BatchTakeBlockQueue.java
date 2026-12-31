@@ -108,7 +108,7 @@ public class BatchTakeBlockQueue<T> {
                     takeLock.unlock();
                 }
             } catch (InterruptedException e) {
-                // ignore..
+                Thread.currentThread().interrupt();
             }
         }
     }
@@ -122,6 +122,7 @@ public class BatchTakeBlockQueue<T> {
             T t = dataCache.take();
             c.add(t);
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             return 0;
         }
 
@@ -138,21 +139,25 @@ public class BatchTakeBlockQueue<T> {
             } finally {
                 takeLock.unlock();
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         } catch (Exception e) {
             // ignore...
         }
 
         if (maxElements > 1) {
             dataCache.drainTo(c, maxElements - 1);
+        } else if (maxElements == 1) {
+            // 首个元素已通过take取出，不再额外取数
         } else {
             dataCache.drainTo(c);
         }
 
-        int size = c.size();
-        for (; size-- > 0;) {
+        int count = c.size();
+        for (int i = 0; i < count; i++) {
             tmpCount.decrementAndGet();
         }
-        return size;
+        return count;
     }
 
     public int size() {

@@ -72,46 +72,65 @@ public class ExceptionUtils {
             sb.append(prompt);
             sb.append(MSG_SPLIT);
         }
-        sb.append(e.toString()).append(Const.LF);
         try {
-            StackTraceElement[] starr = e.getStackTrace();
-            if (starr == null) {
-                return sb.toString();
-            }
-            StackTraceElement back = null;
-            int skip = 0;
-            int at = 2;
-            for (StackTraceElement line : starr) {
-                if (at > 0) {
-                    sb.append(AT_SIGN).append(line).append(Const.LF);
-                    at--;
-                    continue;
+            java.util.Set<Throwable> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable, Boolean>());
+            Throwable cause = e;
+            while (cause != null && seen.add(cause)) {
+                if (cause != e) {
+                    sb.append("\tCaused by: ");
                 }
-                if (eleFilter.exclude(line.getClassName())) {
-                    if (skip > 0) {
-                        skip++;
-                        back = line;
-                    } else { // 记录第一个出现的
-                        sb.append(AT_SIGN).append(line).append(Const.LF);
-                        skip = 1;
-                    }
-                } else { // 记录最后一个出现的
-                    if (skip > 2) {
-                        sb.append(OMIT_PRE).append(skip - 2).append(OMIT_SUB);
-                    } // else 1--back=null , 2--back!=null
-                    if (back != null) {
-                        sb.append(AT_SIGN).append(back).append(Const.LF);
-                    }
-                    sb.append(AT_SIGN).append(line).append(Const.LF);
-                    skip = 0;
-                    back = null;
+                sb.append(cause.toString()).append(Const.LF);
+                StackTraceElement[] starr = cause.getStackTrace();
+                if (starr != null) {
+                    appendFilteredFrames(sb, starr, eleFilter);
                 }
+                cause = cause.getCause();
             }
-
             return sb.toString();
-
         } catch (Exception exp) {
             throw new NestedRuntimeException(exp);
+        }
+    }
+
+    /**
+     * 过滤输出堆栈帧：前2帧原样输出，中间连续被过滤的帧合并为"... N more"，每段连续过滤帧的最后一帧保留输出。
+     */
+    private static void appendFilteredFrames(StringBuilder sb, StackTraceElement[] starr, StackTraceFilter eleFilter) {
+        int at = 2;
+        StackTraceElement back = null;
+        int skip = 0;
+        for (StackTraceElement line : starr) {
+            if (at > 0) {
+                sb.append(AT_SIGN).append(line).append(Const.LF);
+                at--;
+                continue;
+            }
+            if (eleFilter.exclude(line.getClassName())) {
+                if (skip > 0) {
+                    skip++;
+                    back = line;
+                } else { // 记录第一个出现的
+                    sb.append(AT_SIGN).append(line).append(Const.LF);
+                    skip = 1;
+                }
+            } else { // 记录最后一个出现的
+                if (skip > 2) {
+                    sb.append(OMIT_PRE).append(skip - 2).append(OMIT_SUB);
+                } // else 1--back=null , 2--back!=null
+                if (back != null) {
+                    sb.append(AT_SIGN).append(back).append(Const.LF);
+                }
+                sb.append(AT_SIGN).append(line).append(Const.LF);
+                skip = 0;
+                back = null;
+            }
+        }
+        // 冲刷循环结束后仍处于过滤状态的帧
+        if (skip > 2) {
+            sb.append(OMIT_PRE).append(skip - 2).append(OMIT_SUB);
+        }
+        if (back != null) {
+            sb.append(AT_SIGN).append(back).append(Const.LF);
         }
     }
 

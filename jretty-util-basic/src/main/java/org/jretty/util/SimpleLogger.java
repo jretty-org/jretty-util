@@ -20,7 +20,11 @@ public class SimpleLogger {
                     System.err.println(str);
                 }
             } else {
-                System.out.print(str);
+                if (!isError) {
+                    System.out.print(str);
+                } else {
+                    System.err.print(str);
+                }
             }
         }
     };
@@ -115,8 +119,8 @@ public class SimpleLogger {
             // System.out.println(sb.toString());
             logImpl.log(sb.toString(), isError, newLine);
         } else {
-            // System.out.println(sb.replace(limit - 4, sb.length(), "....").toString());
-            logImpl.log(sb.replace(limit - 32, sb.length(), "....(len="+sb.length()+")").toString(), isError, newLine);
+            int cut = Math.max(0, limit - 32);
+            logImpl.log(sb.replace(cut, sb.length(), "....(len="+sb.length()+")").toString(), isError, newLine);
         }
     }
 

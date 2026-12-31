@@ -41,9 +41,9 @@
   <!-- CONST -->
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <java-version>1.7</java-version>
-    <maven.compiler.source>1.7</maven.compiler.source>
-    <maven.compiler.target>1.7</maven.compiler.target>
+    <java-version>1.8</java-version>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
   </properties>
 
   <!-- DEPENDENCIES Version Management -->
@@ -129,7 +129,7 @@
       <dependency>
         <groupId>org.jretty</groupId>
         <artifactId>tesper</artifactId>
-        <version>1.0.2</version>
+        <version>1.1.0</version>
         <scope>test</scope>
       </dependency>
       
@@ -178,6 +178,35 @@
     </testResources>
 
     <!-- PLUGINS Config Management -->
+    <plugins>
+      <!-- 限制只使用 Java 7 及以下的 JDK API（语法可用 Java 8），防止引入老安卓设备不存在的 API -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>animal-sniffer-maven-plugin</artifactId>
+        <version>1.24</version>
+        <configuration>
+          <signature>
+            <groupId>org.codehaus.mojo.signature</groupId>
+            <artifactId>java17</artifactId>
+            <version>1.0</version>
+          </signature>
+          <ignores>
+            <!-- lambda 影子反序列化是刻意的 Java 8+ 机制，运行时自行判断环境 -->
+            <ignore>java.lang.invoke.*</ignore>
+            <ignore>java.lang.reflect.Executable</ignore>
+          </ignores>
+        </configuration>
+        <executions>
+          <execution>
+            <id>check-java7-api</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
     <pluginManagement>
       <plugins>
 

@@ -109,6 +109,15 @@ public class StringSplitUtilsTest {
     
     }
     
+    @org.junit.Test
+    public void testSplitByWholeSeparatorIgnoreEmpty() {
+        // 不显示空值：与splitByWholeIgnoreEmpty语义一致
+        org.junit.Assert.assertEquals("[opt, was]", Arrays.toString(
+                StringSplitUtils.splitByWholeSeparatorIgnoreEmpty("/opt//was/", "/")));
+        org.junit.Assert.assertEquals("[a, b, c]", Arrays.toString(
+                StringSplitUtils.splitByWholeSeparatorIgnoreEmpty("a,,b,c", ",")));
+    }
+
     private void splitNoEmptyTest(String src, String splitStr, String result){
         
         org.junit.Assert.assertEquals(result, Arrays.toString(StringSplitUtils.splitIgnoreEmpty(src, splitStr)));

@@ -42,11 +42,10 @@ public class ObjectBean<T> implements FactoryBean<T> {
 
     @Override
     public Class<?> getType() {
-        if (type == null) {
-            return object.getClass();
-        } else {
+        if (type != null) {
             return type;
         }
+        return object == null ? null : object.getClass();
     }
 
     public void setType(Class<?> type) {

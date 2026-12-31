@@ -1,5 +1,8 @@
 package org.jretty.util;
 
+import org.junit.Assert;
+import org.junit.Test;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -84,4 +87,31 @@ public class DateFormatUtilsTest {
         }, "DateFormatUtils-02");
     }
 
+
+    @Test
+    public void testUniqueDatePatternYearPadding() {
+        // 2000~2009年份%100不足两位时必须补0，保证yyMMdd_HHmmssSSS定长16字符（无split时15字符）
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.clear();
+        c.set(2005, 2, 7, 8, 9, 5);
+        c.set(java.util.Calendar.MILLISECOND, 123);
+        // split=false时无分隔符，共15字符
+        String s = DateFormatUtils.uniqueDatePattern(c.getTimeInMillis(), false);
+        Assert.assertEquals("050307080905123", s);
+        // split=true时带"-"分隔符，共16字符
+        s = DateFormatUtils.uniqueDatePattern(c.getTimeInMillis(), true);
+        Assert.assertEquals("050307-080905123", s);
+
+        c.clear();
+        c.set(2099, 11, 31, 23, 59, 59);
+        c.set(java.util.Calendar.MILLISECOND, 999);
+        s = DateFormatUtils.uniqueDatePattern(c.getTimeInMillis(), true);
+        Assert.assertEquals("991231-235959999", s);
+
+        c.clear();
+        c.set(2000, 0, 1, 0, 0, 0);
+        c.set(java.util.Calendar.MILLISECOND, 0);
+        s = DateFormatUtils.uniqueDatePattern(c.getTimeInMillis(), true);
+        Assert.assertEquals("000101-000000000", s);
+    }
 }

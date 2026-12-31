@@ -52,7 +52,13 @@ public class Arrays {
     }
 
     public Arrays remove() {
+        if (params == null || paramLen < 1) {
+            throw new IllegalStateException("remove() requires param(int index) to be set first");
+        }
         int index = ((int[]) params)[0];
+        if (index < 0 || index >= arrLen) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Length: " + arrLen);
+        }
         Object result = Array.newInstance(type, arrLen - 1);
         System.arraycopy(arr, 0, result, 0, index);
         if (index < arrLen - 1) {
@@ -104,7 +110,9 @@ public class Arrays {
 
     public static Arrays from(Object[] array) {
         Arrays that = new Arrays();
+        that.type = Object.class;
         if (array == null) {
+            that.setArr(new Object[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -114,7 +122,9 @@ public class Arrays {
 
     public static Arrays from(int[] array) {
         Arrays that = new Arrays();
+        that.type = int.class;
         if (array == null) {
+            that.setArr(new int[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -124,7 +134,9 @@ public class Arrays {
 
     public static Arrays from(byte[] array) {
         Arrays that = new Arrays();
+        that.type = byte.class;
         if (array == null) {
+            that.setArr(new byte[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -134,7 +146,9 @@ public class Arrays {
 
     public static Arrays from(long[] array) {
         Arrays that = new Arrays();
+        that.type = long.class;
         if (array == null) {
+            that.setArr(new long[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -144,7 +158,9 @@ public class Arrays {
 
     public static Arrays from(double[] array) {
         Arrays that = new Arrays();
+        that.type = double.class;
         if (array == null) {
+            that.setArr(new double[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -154,7 +170,9 @@ public class Arrays {
 
     public static Arrays from(float[] array) {
         Arrays that = new Arrays();
+        that.type = float.class;
         if (array == null) {
+            that.setArr(new float[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -164,7 +182,9 @@ public class Arrays {
 
     public static Arrays from(short[] array) {
         Arrays that = new Arrays();
+        that.type = short.class;
         if (array == null) {
+            that.setArr(new short[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -174,7 +194,9 @@ public class Arrays {
 
     public static Arrays from(char[] array) {
         Arrays that = new Arrays();
+        that.type = char.class;
         if (array == null) {
+            that.setArr(new char[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -184,7 +206,9 @@ public class Arrays {
 
     public static Arrays from(boolean[] array) {
         Arrays that = new Arrays();
+        that.type = boolean.class;
         if (array == null) {
+            that.setArr(new boolean[0], 0);
             return that;
         }
         that.setArr(array, array.length);
@@ -815,7 +839,7 @@ public class Arrays {
                 int[] ta = (int[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
                     // 0 ~ r
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     // [pos]已使用，与最后那个未使用的交换
                     int temp = ta[pos];
                     ta[pos] = ta[r];
@@ -824,7 +848,7 @@ public class Arrays {
             } else if (type == long.class) {
                 long[] ta = (long[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     long temp = ta[pos];
                     ta[pos] = ta[r];
                     ta[r] = temp;
@@ -832,7 +856,7 @@ public class Arrays {
             } else if (type == byte.class) {
                 byte[] ta = (byte[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     byte temp = ta[pos];
                     ta[pos] = ta[r];
                     ta[r] = temp;
@@ -840,7 +864,7 @@ public class Arrays {
             } else if (type == char.class) {
                 char[] ta = (char[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     char temp = ta[pos];
                     ta[pos] = ta[r];
                     ta[r] = temp;
@@ -848,7 +872,7 @@ public class Arrays {
             } else if (type == boolean.class) {
                 boolean[] ta = (boolean[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     boolean temp = ta[pos];
                     ta[pos] = ta[r];
                     ta[r] = temp;
@@ -856,7 +880,7 @@ public class Arrays {
             } else if (type == double.class) {
                 double[] ta = (double[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     double temp = ta[pos];
                     ta[pos] = ta[r];
                     ta[r] = temp;
@@ -864,7 +888,7 @@ public class Arrays {
             } else if (type == short.class) {
                 short[] ta = (short[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     short temp = ta[pos];
                     ta[pos] = ta[r];
                     ta[r] = temp;
@@ -872,7 +896,7 @@ public class Arrays {
             } else if (type == float.class) {
                 float[] ta = (float[]) arr;
                 for (int r = arrLen - 1; r > 0; r--) {
-                    pos = Math.abs(rand.nextInt()) % (r + 1);
+                    pos = rand.nextInt(r + 1);
                     float temp = ta[pos];
                     ta[pos] = ta[r];
                     ta[r] = temp;
@@ -881,7 +905,7 @@ public class Arrays {
         } else {
             Object[] ta = (Object[]) arr;
             for (int r = arrLen - 1; r > 0; r--) {
-                pos = Math.abs(rand.nextInt()) % (r + 1);
+                pos = rand.nextInt(r + 1);
                 Object temp = ta[pos];
                 ta[pos] = ta[r];
                 ta[r] = temp;

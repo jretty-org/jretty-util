@@ -14,7 +14,7 @@ public class AssertTest {
     
     @Test
     public void assertExceptionTest() {
-        int line = 25; // 对应 doService第三行的行号
+        int line = 31; // 对应doService中Assert.hasLength(expression)所在行的行号
         try {
             doService(null, "assert it's true but false....");
         } catch(Exception e) {

@@ -215,4 +215,21 @@ public class StringUtilsTest {
     }
     
     
+    @Test
+    public void testLastIndexIgnoreCaseNull() {
+        // null入参应返回-1而不是抛NPE
+        assertEquals(-1, StringUtils.lastIndexIgnoreCase(null, "x"));
+        assertEquals(-1, StringUtils.lastIndexIgnoreCase("abc", null));
+        assertEquals(1, StringUtils.lastIndexIgnoreCase("aBc", "b"));
+        assertEquals(-1, StringUtils.lastIndexIgnoreCase("abc", "d"));
+    }
+
+    @Test
+    public void testMatchFromIndexNoOverflow() {
+        // match长度超过剩余字符时不能越界
+        assertEquals(-1, StringUtils.matchFromIndex("abc", 2, "cd"));
+        assertEquals(1, StringUtils.matchFromIndex("abcd", 1, "bc"));
+        assertEquals(-1, StringUtils.matchFromIndex("abc", 0, "abcd"));
+    }
+
 }
