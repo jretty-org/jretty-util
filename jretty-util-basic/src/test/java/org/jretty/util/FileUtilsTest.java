@@ -14,6 +14,7 @@ package org.jretty.util;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 
 import org.junit.Assert;
@@ -138,5 +139,71 @@ public class FileUtilsTest {
         new java.io.File(tmpDir, "b.txt").createNewFile();
         Assert.assertTrue(FileUtils.deleteAll(tmpDir));
         Assert.assertFalse(tmpDir.exists());
+    }
+
+    @Test
+    public void testSizeOfAndDisplaySize() throws IOException {
+        // 单文件
+        java.io.File f = new java.io.File(System.getProperty("java.io.tmpdir"), "jretty-size-test-" + System.nanoTime() + ".txt");
+        FileOutputStream fos = new FileOutputStream(f);
+        try {
+            fos.write(new byte[2048]);
+        } finally {
+            fos.close();
+        }
+        try {
+            Assert.assertEquals(2048L, FileUtils.sizeOf(f));
+            Assert.assertEquals(java.math.BigInteger.valueOf(2048L), FileUtils.sizeOfAsBigInteger(f));
+            Assert.assertFalse(FileUtils.isSymlink(f));
+            Assert.assertEquals("2 KB", FileUtils.byteCountToDisplaySize(2048L));
+            Assert.assertEquals("0 bytes", FileUtils.byteCountToDisplaySize(0L));
+            Assert.assertEquals("1 TB", FileUtils.byteCountToDisplaySize(FileUtils.ONE_TB));
+        } finally {
+            f.delete();
+        }
+
+        // 目录递归 + 符号链接跳过
+        java.io.File dir = new java.io.File(System.getProperty("java.io.tmpdir"), "jretty-size-dir-" + System.nanoTime());
+        dir.mkdirs();
+        java.io.File sub = new java.io.File(dir, "sub");
+        sub.mkdirs();
+        java.io.File a = new java.io.File(dir, "a.txt");
+        FileOutputStream fosA = new FileOutputStream(a);
+        try {
+            fosA.write(new byte[100]);
+        } finally {
+            fosA.close();
+        }
+        java.io.File b = new java.io.File(sub, "b.txt");
+        FileOutputStream fosB = new FileOutputStream(b);
+        try {
+            fosB.write(new byte[300]);
+        } finally {
+            fosB.close();
+        }
+        java.io.File link = null;
+        try {
+            try {
+                link = java.nio.file.Files.createSymbolicLink(
+                        new java.io.File(dir, "link-to-a.txt").toPath(), a.toPath()).toFile();
+            } catch (Exception e) {
+                // 文件系统不支持符号链接时跳过该断言
+            }
+            Assert.assertEquals(400L, FileUtils.sizeOf(dir));
+            Assert.assertEquals(java.math.BigInteger.valueOf(400L), FileUtils.sizeOfAsBigInteger(dir));
+            if (link != null) {
+                Assert.assertTrue(FileUtils.isSymlink(link));
+            }
+        } finally {
+            FileUtils.deleteAll(dir);
+        }
+
+        // 参数校验
+        try {
+            FileUtils.sizeOf(null);
+            Assert.fail("null file should throw IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
     }
 }

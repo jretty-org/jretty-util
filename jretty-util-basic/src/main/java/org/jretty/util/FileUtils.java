@@ -23,7 +23,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Serializable;
+import java.math.BigInteger;
 import java.nio.channels.FileChannel;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -678,6 +680,206 @@ public class FileUtils {
         }
         tmpdir.mkdir();
         return tmpdir;
+    }
+
+    /**
+     * The number of bytes in a kilobyte.
+     */
+    public static final long ONE_KB = 1024;
+
+    /**
+     * The number of bytes in a kilobyte.
+     */
+    public static final BigInteger ONE_KB_BI = BigInteger.valueOf(ONE_KB);
+
+    /**
+     * The number of bytes in a megabyte.
+     */
+    public static final long ONE_MB = ONE_KB * ONE_KB;
+
+    /**
+     * The number of bytes in a megabyte.
+     */
+    public static final BigInteger ONE_MB_BI = ONE_KB_BI.multiply(ONE_KB_BI);
+
+    /**
+     * The number of bytes in a gigabyte.
+     */
+    public static final long ONE_GB = ONE_KB * ONE_MB;
+
+    /**
+     * The number of bytes in a gigabyte.
+     */
+    public static final BigInteger ONE_GB_BI = ONE_KB_BI.multiply(ONE_MB_BI);
+
+    /**
+     * The number of bytes in a terabyte.
+     */
+    public static final long ONE_TB = ONE_KB * ONE_GB;
+
+    /**
+     * The number of bytes in a terabyte.
+     */
+    public static final BigInteger ONE_TB_BI = ONE_KB_BI.multiply(ONE_GB_BI);
+
+    /**
+     * The number of bytes in a petabyte.
+     */
+    public static final long ONE_PB = ONE_KB * ONE_TB;
+
+    /**
+     * The number of bytes in a petabyte.
+     */
+    public static final BigInteger ONE_PB_BI = ONE_KB_BI.multiply(ONE_TB_BI);
+
+    /**
+     * The number of bytes in an exabyte.
+     */
+    public static final long ONE_EB = ONE_KB * ONE_PB;
+
+    /**
+     * The number of bytes in an exabyte.
+     */
+    public static final BigInteger ONE_EB_BI = ONE_KB_BI.multiply(ONE_PB_BI);
+
+    /**
+     * The number of bytes in a zettabyte.
+     */
+    public static final BigInteger ONE_ZB = ONE_KB_BI.multiply(ONE_EB_BI);
+
+    /**
+     * The number of bytes in a yottabyte.
+     */
+    public static final BigInteger ONE_YB = ONE_KB_BI.multiply(ONE_ZB);
+
+    /**
+     * Returns the size of the specified file or directory. If the provided
+     * {@link File} is a regular file, then the file's length is returned.
+     * If the argument is a directory, then the size of the directory is
+     * calculated recursively. Symbolic links inside the directory are skipped
+     * to avoid infinite loops.
+     * <p>Note: the size of a directory is the total length of all files inside
+     * it, not the "disk usage size".
+     *
+     * @param file the file or directory to return the size of
+     * @return the length of the file, or the recursive size of the directory (in bytes)
+     * @throws IllegalArgumentException if the file is null
+     */
+    public static long sizeOf(final File file) {
+        Assert.notNull(file, "file must not be null");
+        if (file.isDirectory()) {
+            return sizeOfDirectory0(file);
+        }
+        return file.length();
+    }
+
+    /**
+     * Returns the size of the specified file or directory as a BigInteger,
+     * for use on directories larger than {@link Long#MAX_VALUE}.
+     *
+     * @param file the file or directory to return the size of
+     * @return the length of the file, or the recursive size of the directory (in bytes)
+     * @throws IllegalArgumentException if the file is null
+     */
+    public static BigInteger sizeOfAsBigInteger(final File file) {
+        Assert.notNull(file, "file must not be null");
+        if (file.isDirectory()) {
+            return sizeOfDirectoryBig0(file);
+        }
+        return BigInteger.valueOf(file.length());
+    }
+
+    /**
+     * Determines whether the specified file is a symbolic link rather than an actual file.
+     * <p>Delegates to {@code java.nio.file.Files.isSymbolicLink(path)} (JDK 1.7+).
+     *
+     * @param file the file to check
+     * @return true if the file is a symbolic link
+     * @throws IllegalArgumentException if the file is null
+     */
+    public static boolean isSymlink(final File file) {
+        Assert.notNull(file, "file must not be null");
+        return Files.isSymbolicLink(file.toPath());
+    }
+
+    /**
+     * Returns a human-readable version of the file size (bytes),
+     * where the value represents the largest unit that has at least one byte.
+     *
+     * @param size the number of bytes
+     * @return a human-readable display value including the units, e.g. "2 GB"
+     */
+    public static String byteCountToDisplaySize(final long size) {
+        return byteCountToDisplaySize(BigInteger.valueOf(size));
+    }
+
+    /**
+     * Returns a human-readable version of the file size (bytes),
+     * where the value represents the largest unit that has at least one byte.
+     *
+     * @param size the number of bytes
+     * @return a human-readable display value including the units, e.g. "2 GB"
+     */
+    public static String byteCountToDisplaySize(final BigInteger size) {
+        String displaySize;
+        if (size.divide(ONE_EB_BI).compareTo(BigInteger.ZERO) > 0) {
+            displaySize = String.valueOf(size.divide(ONE_EB_BI)) + " EB";
+        } else if (size.divide(ONE_PB_BI).compareTo(BigInteger.ZERO) > 0) {
+            displaySize = String.valueOf(size.divide(ONE_PB_BI)) + " PB";
+        } else if (size.divide(ONE_TB_BI).compareTo(BigInteger.ZERO) > 0) {
+            displaySize = String.valueOf(size.divide(ONE_TB_BI)) + " TB";
+        } else if (size.divide(ONE_GB_BI).compareTo(BigInteger.ZERO) > 0) {
+            displaySize = String.valueOf(size.divide(ONE_GB_BI)) + " GB";
+        } else if (size.divide(ONE_MB_BI).compareTo(BigInteger.ZERO) > 0) {
+            displaySize = String.valueOf(size.divide(ONE_MB_BI)) + " MB";
+        } else if (size.divide(ONE_KB_BI).compareTo(BigInteger.ZERO) > 0) {
+            displaySize = String.valueOf(size.divide(ONE_KB_BI)) + " KB";
+        } else {
+            displaySize = String.valueOf(size) + " bytes";
+        }
+        return displaySize;
+    }
+
+    private static long sizeOfDirectory0(final File directory) {
+        final File[] files = directory.listFiles();
+        if (files == null) { // null if security restricted or IO error
+            return 0L;
+        }
+        long size = 0;
+        for (final File file : files) {
+            if (!isSymlink(file)) {
+                size += sizeOf0(file);
+            }
+        }
+        return size;
+    }
+
+    private static long sizeOf0(final File file) {
+        if (file.isDirectory()) {
+            return sizeOfDirectory0(file);
+        }
+        return file.length();
+    }
+
+    private static BigInteger sizeOfDirectoryBig0(final File directory) {
+        final File[] files = directory.listFiles();
+        if (files == null) { // null if security restricted or IO error
+            return BigInteger.ZERO;
+        }
+        BigInteger size = BigInteger.ZERO;
+        for (final File file : files) {
+            if (!isSymlink(file)) {
+                size = size.add(sizeOfBig0(file));
+            }
+        }
+        return size;
+    }
+
+    private static BigInteger sizeOfBig0(final File fileOrDir) {
+        if (fileOrDir.isDirectory()) {
+            return sizeOfDirectoryBig0(fileOrDir);
+        }
+        return BigInteger.valueOf(fileOrDir.length());
     }
 
     /**

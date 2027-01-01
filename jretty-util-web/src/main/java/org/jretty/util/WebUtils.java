@@ -13,6 +13,9 @@
 package org.jretty.util;
 
 import java.io.FileNotFoundException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.util.Map;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
@@ -103,8 +106,45 @@ public class WebUtils {
 //              ip = ip.substring(0, ip.indexOf(","));
 //          }
 //      }
-        
+
         return ip;
+    }
+
+    /**
+     * GET方式传参：将参数拼接到URL后面，value 会做 URL 编码。
+     * <p>url 无 "?" 时用 "?" 开始拼接，否则用 "&" 连接；value 为 null 的条目会被忽略。
+     *
+     * @param url 原始url
+     * @param paramsMap 参数键值对
+     * @return 拼接好的url，如 http://z.cn/app?id=123&name=hello
+     */
+    public static String buildUrlWithParams(final String url, final Map<String, Object> paramsMap) {
+        if (paramsMap == null || paramsMap.isEmpty()) {
+            return url;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(url);
+        int i = 0;
+        for (Map.Entry<String, Object> entry : paramsMap.entrySet()) {
+            Object value = entry.getValue();
+            if (value == null) {
+                continue;
+            }
+            if (i == 0 && url.indexOf('?') < 0) {
+                sb.append('?');
+            } else {
+                sb.append('&');
+            }
+            sb.append(entry.getKey());
+            sb.append('=');
+            try {
+                sb.append(URLEncoder.encode(value.toString(), Const.UTF_8));
+            } catch (UnsupportedEncodingException e) {
+                throw new NestedRuntimeException(e, "encode http get params error, value is " + value);
+            }
+            i++;
+        }
+        return sb.toString();
     }
 
 }

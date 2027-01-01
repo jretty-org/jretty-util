@@ -12,6 +12,8 @@
  */
 package org.jretty.util;
 
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -93,6 +95,50 @@ public class AlgorithmUtils {
             }
         }
         return hexString.toString();
+    }
+
+    /**
+     * Compute the MD5 digest of a file and return it as a 32-char hex string.
+     * <p>The file is read in 8KB chunks, so very large files are safe to digest.
+     *
+     * @param file the file to digest
+     * @return hex string of the MD5 digest
+     * @throws IllegalArgumentException if the file is null
+     * @throws NestedRuntimeException if an I/O error occurs
+     */
+    public static String getFileMD5(java.io.File file) {
+        Assert.notNull(file, "file must not be null");
+        FileInputStream in = null;
+        try {
+            MessageDigest md5 = MessageDigest.getInstance(MD5);
+            in = new FileInputStream(file);
+            byte[] buffer = new byte[8192];
+            int length;
+            while ((length = in.read(buffer)) != -1) {
+                md5.update(buffer, 0, length);
+            }
+            return toHexStr(md5.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new BasicRuntimeException(e);
+        } catch (IOException e) {
+            throw new NestedRuntimeException(e);
+        } finally {
+            IOUtils.closeIO(in);
+        }
+    }
+
+    /**
+     * Compute the MD5 digest of a file (by path) and return it as a 32-char hex string.
+     *
+     * @param filePath the file path
+     * @return hex string of the MD5 digest
+     * @throws IllegalArgumentException if the filePath is null or empty
+     */
+    public static String getFileMD5(String filePath) {
+        if (StringUtils.isNullOrEmpty(filePath)) {
+            throw new IllegalArgumentException("filePath must not be null or empty");
+        }
+        return getFileMD5(new java.io.File(filePath));
     }
 
     private static final String[] CHARS = new String[]{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l",
